@@ -32,6 +32,8 @@ jobs:
   validate-links:
     name: Validate Internal Document Links
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -75,6 +77,8 @@ jobs:
   doc-coverage:
     name: Check Documentation Coverage
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -152,6 +156,9 @@ jobs:
     name: PR Documentation Reminder
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -208,6 +215,8 @@ jobs:
     name: Generate Repository Status Report
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
