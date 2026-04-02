@@ -1,0 +1,240 @@
+name: Update Documentation
+
+on:
+  push:
+    branches:
+      - main
+      - "copilot/**"
+    paths:
+      - "canvas-apps/**"
+      - "code-apps/**"
+      - "copilot-studio/**"
+      - "skills/**"
+      - "docs/**"
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "canvas-apps/**"
+      - "code-apps/**"
+      - "copilot-studio/**"
+      - "skills/**"
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Reason for manually triggering this workflow"
+        required: false
+        default: "Manual documentation update check"
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 1: Validate documentation links
+  # ─────────────────────────────────────────────────────────────────────────
+  validate-links:
+    name: Validate Internal Document Links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for broken internal links in Markdown files
+        run: |
+          echo "=== Checking internal Markdown links ==="
+          ERRORS=0
+
+          # Find all .md files and check relative links
+          while IFS= read -r mdfile; do
+            # Extract relative links (not starting with http)
+            grep -oP '\[.*?\]\(\K[^)]+' "$mdfile" | grep -v '^http' | while IFS= read -r link; do
+              # Strip anchor fragments (#section)
+              target="${link%%#*}"
+              # Skip empty targets (pure anchors like #section)
+              if [ -z "$target" ]; then
+                continue
+              fi
+              # Resolve relative to the file's directory
+              dir=$(dirname "$mdfile")
+              resolved="$dir/$target"
+              if [ ! -e "$resolved" ]; then
+                echo "❌ Broken link in $mdfile: $link (resolved: $resolved)"
+                ERRORS=$((ERRORS + 1))
+              fi
+            done
+          done < <(find . -name "*.md" -not -path "./.git/*" -not -path "./node_modules/*")
+
+          if [ "$ERRORS" -eq 0 ]; then
+            echo "✅ All internal links are valid."
+          else
+            echo ""
+            echo "⚠️  Found $ERRORS broken internal link(s). Please fix them."
+            exit 1
+          fi
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 2: Check documentation coverage
+  # ─────────────────────────────────────────────────────────────────────────
+  doc-coverage:
+    name: Check Documentation Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify key documentation files exist
+        run: |
+          echo "=== Checking required documentation files ==="
+          MISSING=0
+
+          required_files=(
+            "README.md"
+            "SETUP_CHECKLIST.md"
+            "docs/01-overview.md"
+            "docs/02-prerequisites.md"
+            "docs/03-skills-copilot-studio.md"
+            "docs/04-canvas-apps.md"
+            "docs/05-code-apps-dataverse.md"
+            "docs/06-comparison.md"
+            ".github/copilot-instructions.md"
+            ".github/instructions/canvas-apps.instructions.md"
+            ".github/instructions/code-apps.instructions.md"
+            ".github/instructions/copilot-studio.instructions.md"
+            "skills/canvas-apps-ui-gen/SKILL.md"
+            "skills/canvas-apps-ui-gen/reference/canvas-apps-limitations.md"
+            "copilot-studio/README.md"
+            "copilot-studio/skills/canvas-ui-generator/manifest.yaml"
+            "copilot-studio/skills/canvas-ui-generator/openapi.yaml"
+            "canvas-apps/README.md"
+            "canvas-apps/src/SampleApp.yaml"
+            "code-apps/README.md"
+            "code-apps/src/index.html"
+            "code-apps/src/app.js"
+            "code-apps/dataverse/schema.json"
+          )
+
+          for f in "${required_files[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "❌ Missing: $f"
+              MISSING=$((MISSING + 1))
+            else
+              echo "✅ Present: $f"
+            fi
+          done
+
+          if [ "$MISSING" -gt 0 ]; then
+            echo ""
+            echo "⚠️  $MISSING required file(s) are missing."
+            exit 1
+          else
+            echo ""
+            echo "✅ All required documentation files are present."
+          fi
+
+      - name: Check for placeholder values that need replacing
+        run: |
+          echo "=== Checking for unreplaced placeholders ==="
+          # Look for values that users need to replace
+          PLACEHOLDERS=$(grep -rn "REPLACE_WITH" --include="*.yaml" --include="*.json" --include="*.js" . \
+            | grep -v ".git/" | grep -v "node_modules/")
+
+          if [ -n "$PLACEHOLDERS" ]; then
+            echo "ℹ️  Found placeholder values that users will need to replace during setup:"
+            echo "$PLACEHOLDERS"
+            echo ""
+            echo "This is expected for configuration values like API endpoints."
+            echo "Ensure these are documented in SETUP_CHECKLIST.md."
+          else
+            echo "✅ No unreplaced placeholders found."
+          fi
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 3: Generate progress summary on PR
+  # ─────────────────────────────────────────────────────────────────────────
+  pr-doc-reminder:
+    name: PR Documentation Reminder
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if source files changed without docs update
+        id: check_changes
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.sha }}"
+
+          # Get changed files
+          CHANGED=$(git diff --name-only "$BASE" "$HEAD" 2>/dev/null || git diff --name-only HEAD~1 HEAD)
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          # Check if source files changed
+          SOURCE_CHANGED=$(echo "$CHANGED" | grep -E "^(canvas-apps/src/|code-apps/src/|copilot-studio/skills/)" | wc -l)
+          # Check if docs changed
+          DOCS_CHANGED=$(echo "$CHANGED" | grep -E "^(docs/|README\.md|SETUP_CHECKLIST\.md)" | wc -l)
+
+          echo "source_changed=$SOURCE_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "docs_changed=$DOCS_CHANGED" >> "$GITHUB_OUTPUT"
+
+      - name: Post documentation reminder comment
+        if: steps.check_changes.outputs.source_changed > 0 && steps.check_changes.outputs.docs_changed == 0
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = `## 📝 Documentation Reminder
+
+            This PR changes source files in \`canvas-apps/src/\`, \`code-apps/src/\`, or \`copilot-studio/skills/\` but does not update any documentation files.
+
+            **Please consider updating the relevant documentation:**
+            - Changes to \`canvas-apps/\` → Update \`docs/04-canvas-apps.md\` and/or \`canvas-apps/README.md\`
+            - Changes to \`code-apps/\` → Update \`docs/05-code-apps-dataverse.md\` and/or \`code-apps/README.md\`
+            - Changes to \`copilot-studio/\` → Update \`docs/03-skills-copilot-studio.md\` and/or \`copilot-studio/README.md\`
+            - Changes to \`skills/\` → Update \`skills/canvas-apps-ui-gen/SKILL.md\`
+
+            If this PR intentionally skips documentation updates (e.g., a trivial fix), add a comment explaining why.`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 4: Generate status report on push to main
+  # ─────────────────────────────────────────────────────────────────────────
+  generate-status:
+    name: Generate Repository Status Report
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate status report
+        run: |
+          echo "## VSCodeCanvasApps — Repository Status Report"
+          echo "Generated: $(date -u '+%Y-%m-%d %H:%M UTC')"
+          echo "Commit: ${{ github.sha }}"
+          echo ""
+          echo "### File counts by area"
+          echo "| Area | Files |"
+          echo "|------|-------|"
+          echo "| docs/ | $(find docs/ -name "*.md" 2>/dev/null | wc -l) Markdown files |"
+          echo "| canvas-apps/ | $(find canvas-apps/ -type f 2>/dev/null | wc -l) files |"
+          echo "| code-apps/ | $(find code-apps/ -type f 2>/dev/null | wc -l) files |"
+          echo "| copilot-studio/ | $(find copilot-studio/ -type f 2>/dev/null | wc -l) files |"
+          echo "| skills/ | $(find skills/ -type f 2>/dev/null | wc -l) files |"
+          echo ""
+          echo "### Documentation coverage"
+          for f in README.md SETUP_CHECKLIST.md docs/01-overview.md docs/02-prerequisites.md \
+                   docs/03-skills-copilot-studio.md docs/04-canvas-apps.md \
+                   docs/05-code-apps-dataverse.md docs/06-comparison.md; do
+            if [ -f "$f" ]; then
+              lines=$(wc -l < "$f")
+              echo "✅ $f ($lines lines)"
+            else
+              echo "❌ $f (missing)"
+            fi
+          done

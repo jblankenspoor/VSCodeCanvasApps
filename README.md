@@ -1,1 +1,200 @@
 # VSCodeCanvasApps
+
+> **Audience:** This guide is written for people who are new to Power Platform development and want to build Canvas Apps, Copilot Studio Agents, and Power Apps Code Apps using **VS Code** with **GitHub Copilot**. No prior Power Platform experience is assumed.
+
+---
+
+## What Are We Building?
+
+This project demonstrates **three parallel ways** to build a Power Apps application, so you can compare approaches side by side:
+
+| Build | Technology | AI Tool |
+|-------|-----------|---------|
+| **Build A** | [Copilot Studio Agent with Skills](#build-a--copilot-studio-skills) | Skills for Copilot Studio |
+| **Build B** | [Canvas Apps via VS Code](#build-b--canvas-apps-via-vs-code) | GitHub Copilot + canvas-apps-tools |
+| **Build C** | [Power Apps Code Apps](#build-c--power-apps-code-apps) | GitHub Copilot + Dataverse |
+
+All three builds use **Dataverse** as the backend data store where applicable, allowing you to compare:
+- Development speed
+- Ease of maintenance
+- Integration patterns with Microsoft Copilot Studio
+
+---
+
+## Repository Structure
+
+```
+VSCodeCanvasApps/
+├── README.md                          ← You are here — start here
+├── SETUP_CHECKLIST.md                 ← Manual setup tasks to complete first
+├── docs/
+│   ├── 01-overview.md                 ← Architecture and concepts
+│   ├── 02-prerequisites.md            ← Detailed environment setup
+│   ├── 03-skills-copilot-studio.md    ← Build A step-by-step
+│   ├── 04-canvas-apps.md              ← Build B step-by-step
+│   ├── 05-code-apps-dataverse.md      ← Build C step-by-step
+│   └── 06-comparison.md               ← Side-by-side comparison
+├── .github/
+│   ├── copilot-instructions.md        ← Workspace-wide GitHub Copilot instructions
+│   ├── instructions/                  ← Task-specific Copilot instruction files
+│   │   ├── canvas-apps.instructions.md
+│   │   ├── code-apps.instructions.md
+│   │   └── copilot-studio.instructions.md
+│   └── workflows/
+│       └── update-docs.yml            ← GitHub Action: auto-update docs on changes
+├── skills/
+│   └── canvas-apps-ui-gen/            ← GitHub Copilot Agent Skill for Canvas App YAML
+│       ├── SKILL.md
+│       └── reference/
+│           └── canvas-apps-limitations.md
+├── copilot-studio/                    ← Build A: Copilot Studio skill scaffolding
+│   ├── README.md
+│   └── skills/
+│       └── canvas-ui-generator/
+│           ├── manifest.yaml
+│           └── openapi.yaml
+├── canvas-apps/                       ← Build B: Canvas Apps project
+│   ├── README.md
+│   └── src/
+│       └── SampleApp.yaml
+└── code-apps/                         ← Build C: Power Apps Code Apps project
+    ├── README.md
+    ├── src/
+    │   ├── index.html
+    │   └── app.js
+    └── dataverse/
+        └── schema.json
+```
+
+---
+
+## Quick Start
+
+### 1. Complete the Manual Setup Checklist
+
+Before doing anything else, complete every item in [`SETUP_CHECKLIST.md`](./SETUP_CHECKLIST.md). This covers:
+- Microsoft 365 / Power Platform tenant
+- Required licenses (Copilot Studio, Power Apps)
+- VS Code extensions
+- CLI tools (PAC CLI, Node.js, GitHub Copilot CLI)
+
+### 2. Read the Overview
+
+Read [`docs/01-overview.md`](./docs/01-overview.md) to understand the architecture before diving in.
+
+### 3. Choose a Build Path
+
+Pick the build that interests you most, then follow its guide:
+- **Build A (Copilot Studio):** [`docs/03-skills-copilot-studio.md`](./docs/03-skills-copilot-studio.md)
+- **Build B (Canvas Apps):** [`docs/04-canvas-apps.md`](./docs/04-canvas-apps.md)
+- **Build C (Code Apps):** [`docs/05-code-apps-dataverse.md`](./docs/05-code-apps-dataverse.md)
+
+---
+
+## Build A — Copilot Studio Skills
+
+**Goal:** Implement the `canvas-apps-ui-gen` skill inside Microsoft Copilot Studio so that the Copilot Studio Agent can generate Canvas App YAML on demand.
+
+**What you will build:**
+- A Copilot Studio Agent with a custom skill that generates Power Apps Canvas App YAML
+- The skill is based on [canvas-apps-tools by ToluVictor](https://github.com/ToluVictor/canvas-apps-tools)
+- Integration with a Dataverse backend for persisting generated app definitions
+
+**Key files:**
+- [`copilot-studio/README.md`](./copilot-studio/README.md) — Step-by-step for this build
+- [`copilot-studio/skills/canvas-ui-generator/manifest.yaml`](./copilot-studio/skills/canvas-ui-generator/manifest.yaml) — Skill manifest
+
+**Reference:**
+- [Skills for Copilot Studio](https://microsoft.github.io/mcscatblog/posts/skills-for-copilot-studio/)
+- [Connect Code Apps to Copilot Studio](https://learn.microsoft.com/en-us/power-apps/developer/code-apps/how-to/connect-to-copilot-studio)
+
+---
+
+## Build B — Canvas Apps via VS Code
+
+**Goal:** Build a Power Apps Canvas App using **VS Code + GitHub Copilot** and the `canvas-apps-ui-gen` skill.
+
+**What you will build:**
+- A Canvas App that uses a Copilot Studio Agent (Build A) as its AI backend
+- Screen YAML generated by the `canvas-apps-ui-gen` GitHub Copilot skill
+- Dataverse tables as the data source
+
+**Key files:**
+- [`canvas-apps/README.md`](./canvas-apps/README.md) — Step-by-step for this build
+- [`canvas-apps/src/SampleApp.yaml`](./canvas-apps/src/SampleApp.yaml) — Starter YAML scaffold
+- [`skills/canvas-apps-ui-gen/SKILL.md`](./skills/canvas-apps-ui-gen/SKILL.md) — The GitHub Copilot Agent skill
+
+**Reference:**
+- [canvas-apps-tools by ToluVictor](https://github.com/ToluVictor/canvas-apps-tools)
+
+---
+
+## Build C — Power Apps Code Apps
+
+**Goal:** Build the same application as Build B but using **Power Apps Code Apps** (the new code-first Canvas App approach) with Dataverse as the backend.
+
+**What you will build:**
+- A Code App using HTML/JavaScript/TypeScript
+- Dataverse connector for data access
+- A side-by-side comparison with the Canvas App approach
+
+**Key files:**
+- [`code-apps/README.md`](./code-apps/README.md) — Step-by-step for this build
+- [`code-apps/src/`](./code-apps/src/) — Starter Code App scaffold
+- [`code-apps/dataverse/schema.json`](./code-apps/dataverse/schema.json) — Dataverse table definitions
+
+**Reference:**
+- [Power Apps Code Apps Overview](https://learn.microsoft.com/en-us/power-apps/developer/code-apps/overview)
+- [Connect Code Apps to Dataverse](https://learn.microsoft.com/en-us/power-apps/developer/code-apps/how-to/connect-to-dataverse)
+
+---
+
+## VS Code GitHub Copilot Setup
+
+This repository includes pre-configured GitHub Copilot instruction files so that Copilot understands the project context automatically.
+
+### What's Included
+
+| File | Purpose |
+|------|---------|
+| `.github/copilot-instructions.md` | Workspace-wide context for all Copilot interactions |
+| `.github/instructions/canvas-apps.instructions.md` | Instructions applied when working on Canvas Apps files |
+| `.github/instructions/code-apps.instructions.md` | Instructions applied when working on Code Apps files |
+| `.github/instructions/copilot-studio.instructions.md` | Instructions applied when working on Copilot Studio files |
+
+### Using the Agent Skill
+
+The `canvas-apps-ui-gen` skill in `skills/canvas-apps-ui-gen/SKILL.md` is a GitHub Copilot Agent Skill. To use it:
+
+1. Ensure you have GitHub Copilot with agent mode enabled in VS Code
+2. In Copilot Chat, type `/canvas-apps-ui-gen` or reference the skill by name
+3. Follow the prompts to generate Canvas App YAML
+
+---
+
+## Keeping Documentation Updated
+
+A GitHub Actions workflow (`.github/workflows/update-docs.yml`) automatically:
+- Detects changes to source files and generates a progress summary
+- Validates that documentation links are not broken
+- Posts a reminder comment on PRs that change code without updating docs
+
+---
+
+## Contributing
+
+See the individual `README.md` files in each build folder for contribution guidelines specific to that build.
+
+---
+
+## Resources
+
+| Resource | URL |
+|----------|-----|
+| canvas-apps-tools (ToluVictor) | https://github.com/ToluVictor/canvas-apps-tools |
+| Power Apps Code Apps Overview | https://learn.microsoft.com/en-us/power-apps/developer/code-apps/overview |
+| Connect Code Apps to Copilot Studio | https://learn.microsoft.com/en-us/power-apps/developer/code-apps/how-to/connect-to-copilot-studio |
+| Skills for Copilot Studio | https://microsoft.github.io/mcscatblog/posts/skills-for-copilot-studio/ |
+| Dataverse Skills Blog Post | https://devblogs.microsoft.com/powerplatform/dataverse-skills-your-coding-agent-now-speaks-dataverse/ |
+| Connect Code Apps to Dataverse | https://learn.microsoft.com/en-us/power-apps/developer/code-apps/how-to/connect-to-dataverse |
+| Awesome Copilot | https://github.com/github/awesome-copilot |

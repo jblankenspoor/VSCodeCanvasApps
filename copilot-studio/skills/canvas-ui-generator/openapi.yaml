@@ -1,0 +1,112 @@
+openapi: "3.0.3"
+info:
+  title: Canvas App UI Generator API
+  description: >
+    API for generating Power Apps Canvas App YAML from natural language descriptions.
+    This API is called by the Copilot Studio skill when the Canvas UI Generator topic is triggered.
+  version: "1.0.0"
+  contact:
+    name: VSCodeCanvasApps project
+    url: https://github.com/jblankenspoor/VSCodeCanvasApps
+
+servers:
+  - url: REPLACE_WITH_YOUR_FLOW_URL
+    description: Power Automate flow endpoint (replace with actual URL)
+
+paths:
+  /:
+    post:
+      operationId: GenerateCanvasAppYaml
+      summary: Generate Canvas App YAML
+      description: >
+        Accepts a natural language description of a Power Apps screen and returns
+        Power Apps Canvas App YAML that can be pasted directly into Power Apps Studio.
+        Also stores the generated YAML in the Dataverse cr_appdefinition table.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+            example:
+              description: "A sales order entry screen with a search bar at the top, a gallery of orders in the middle, and a totals section at the bottom. Use a light theme with blue accents."
+              controlStyle: "Modern"
+              pasteTarget: "new-screen"
+      responses:
+        "200":
+          description: Successfully generated Canvas App YAML
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateResponse"
+        "400":
+          description: Bad request — missing or invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error during YAML generation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    GenerateRequest:
+      type: object
+      required:
+        - description
+      properties:
+        description:
+          type: string
+          description: >
+            A natural language description of the Canvas App screen to generate.
+            Include details about layout, controls, colour scheme, and the purpose of the screen.
+          example: "A sales order entry screen with a search bar, order gallery, and totals row"
+          minLength: 10
+          maxLength: 2000
+        controlStyle:
+          type: string
+          enum: ["Classic", "Modern"]
+          default: "Modern"
+          description: >
+            Classic: fully customisable controls.
+            Modern: Microsoft Fluent 2 controls with polished defaults.
+        pasteTarget:
+          type: string
+          enum: ["existing-screen", "new-screen", "component"]
+          default: "new-screen"
+          description: >
+            Where the YAML will be pasted in Power Apps Studio.
+
+    GenerateResponse:
+      type: object
+      properties:
+        yaml:
+          type: string
+          description: The generated Power Apps Canvas App YAML (paste-ready)
+        screenName:
+          type: string
+          description: The name of the generated screen or root container
+        controlCount:
+          type: integer
+          description: Total number of controls in the generated YAML
+        dataverseRecordId:
+          type: string
+          format: uuid
+          description: GUID of the record saved to the cr_appdefinition Dataverse table
+        pasteInstructions:
+          type: string
+          description: Human-readable instructions for pasting the YAML into Power Apps Studio
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        details:
+          type: string
+          description: Additional error details for debugging

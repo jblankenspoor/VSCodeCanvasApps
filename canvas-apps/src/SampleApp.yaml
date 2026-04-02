@@ -1,0 +1,328 @@
+# Power Apps Canvas App — Starter Scaffold
+# Build B: VSCodeCanvasApps project
+#
+# HOW TO USE:
+# 1. Copy all content of this file (Ctrl+A, Ctrl+C)
+# 2. In Power Apps Studio, right-click the target screen → Paste code
+#    OR use Code view: click </> in the left panel, replace all, click Apply
+# 3. In the Data panel, add the "App Definitions" (cr_appdefinition) Dataverse table
+# 4. See canvas-apps/README.md for full setup instructions
+
+HostType: Canvas
+PublishVersion: "3.24021"
+
+Screens:
+  - Name: scrList
+    Properties:
+      Fill: =RGBA(245,245,245,1)
+    Children:
+      # ---- Header Bar ----
+      - Name: grpHeader
+        Type: GroupContainer
+        Properties:
+          X: =0
+          Y: =0
+          Width: =Parent.Width
+          Height: =64
+          LayoutMode: =LayoutMode.Auto
+          LayoutDirection: =LayoutDirection.Horizontal
+          AlignItems: =AlignItems.Center
+          PaddingLeft: =20
+          PaddingRight: =20
+          Fill: =RGBA(0,120,212,1)
+        Children:
+          - Name: lblAppTitle
+            Type: Classic/Label
+            Properties:
+              Text: ="Canvas App Definitions"
+              Color: =RGBA(255,255,255,1)
+              Size: =18
+              FontWeight: =FontWeight.Bold
+              Width: =Parent.Width - 120
+              Height: =40
+          - Name: btnNewApp
+            Type: Classic/Button
+            Properties:
+              Text: ="+ New"
+              X: =Parent.Width - 100
+              Y: =12
+              Width: =80
+              Height: =40
+              Color: =RGBA(0,120,212,1)
+              Fill: =RGBA(255,255,255,1)
+              BorderRadius: =4
+              OnSelect: =Navigate(scrDetail, ScreenTransition.Fade)
+
+      # ---- Search Bar ----
+      - Name: grpSearch
+        Type: GroupContainer
+        Properties:
+          X: =0
+          Y: =64
+          Width: =Parent.Width
+          Height: =56
+          LayoutMode: =LayoutMode.Auto
+          LayoutDirection: =LayoutDirection.Horizontal
+          AlignItems: =AlignItems.Center
+          PaddingLeft: =20
+          PaddingRight: =20
+          PaddingTop: =8
+          PaddingBottom: =8
+          Fill: =RGBA(255,255,255,1)
+          BorderBottomWidth: =1
+          BorderColor: =RGBA(225,225,225,1)
+        Children:
+          - Name: txtSearch
+            Type: Classic/TextInput
+            Properties:
+              PlaceholderText: ="Search app definitions..."
+              Width: =Parent.Width - 40
+              Height: =40
+              BorderRadius: =4
+              BorderColor: =RGBA(200,200,200,1)
+              PaddingLeft: =12
+
+      # ---- App List Gallery ----
+      - Name: galAppList
+        Type: Classic/Gallery
+        Properties:
+          X: =0
+          Y: =120
+          Width: =Parent.Width
+          Height: =Parent.Height - 120
+          Items: =Filter(
+                    AppDefinitions,
+                    IsBlank(txtSearch.Text) || cr_app_name in txtSearch.Text
+                  )
+          TemplateSize: =80
+          TemplateFill: =RGBA(255,255,255,1)
+          BorderColor: =RGBA(230,230,230,1)
+        Children:
+          - Name: grpAppItem
+            Type: GroupContainer
+            Properties:
+              X: =0
+              Y: =0
+              Width: =Parent.Width
+              Height: =80
+              LayoutMode: =LayoutMode.Auto
+              LayoutDirection: =LayoutDirection.Horizontal
+              AlignItems: =AlignItems.Center
+              PaddingLeft: =20
+              PaddingRight: =20
+              BorderBottomWidth: =1
+              BorderColor: =RGBA(240,240,240,1)
+            Children:
+              - Name: grpAppInfo
+                Type: GroupContainer
+                Properties:
+                  Width: =Parent.Width - 100
+                  Height: =Parent.Height
+                  LayoutMode: =LayoutMode.Auto
+                  LayoutDirection: =LayoutDirection.Vertical
+                  AlignItems: =AlignItems.Start
+                  Justify: =LayoutJustify.Center
+                  PaddingTop: =8
+                  PaddingBottom: =8
+                Children:
+                  - Name: lblAppName
+                    Type: Classic/Label
+                    Properties:
+                      Text: =ThisItem.cr_app_name
+                      Size: =14
+                      FontWeight: =FontWeight.Semibold
+                      Color: =RGBA(32,32,32,1)
+                      Width: =Parent.Width
+                      Height: =24
+                  - Name: lblAppDesc
+                    Type: Classic/Label
+                    Properties:
+                      Text: =ThisItem.cr_description
+                      Size: =12
+                      Color: =RGBA(96,96,96,1)
+                      Width: =Parent.Width
+                      Height: =22
+                      Overflow: =Overflow.Hidden
+              - Name: btnViewApp
+                Type: Classic/Button
+                Properties:
+                  Text: ="View →"
+                  Width: =80
+                  Height: =36
+                  Color: =RGBA(0,120,212,1)
+                  Fill: =RGBA(232,243,255,1)
+                  BorderColor: =RGBA(0,120,212,1)
+                  BorderRadius: =4
+                  OnSelect: |
+                    =Set(varSelectedApp, ThisItem);
+                    Navigate(scrDetail, ScreenTransition.Fade)
+
+  - Name: scrDetail
+    Properties:
+      Fill: =RGBA(245,245,245,1)
+    Children:
+      # ---- Header Bar ----
+      - Name: grpDetailHeader
+        Type: GroupContainer
+        Properties:
+          X: =0
+          Y: =0
+          Width: =Parent.Width
+          Height: =64
+          LayoutMode: =LayoutMode.Auto
+          LayoutDirection: =LayoutDirection.Horizontal
+          AlignItems: =AlignItems.Center
+          PaddingLeft: =12
+          PaddingRight: =20
+          Fill: =RGBA(0,120,212,1)
+        Children:
+          - Name: btnBack
+            Type: Classic/Button
+            Properties:
+              Text: ="← Back"
+              Width: =80
+              Height: =40
+              Color: =RGBA(255,255,255,1)
+              Fill: =RGBA(0,0,0,0)
+              BorderColor: =RGBA(0,0,0,0)
+              OnSelect: =Navigate(scrList, ScreenTransition.Fade)
+          - Name: lblDetailTitle
+            Type: Classic/Label
+            Properties:
+              Text: =If(IsBlank(varSelectedApp), "New App Definition", varSelectedApp.cr_app_name)
+              Color: =RGBA(255,255,255,1)
+              Size: =16
+              FontWeight: =FontWeight.Bold
+              Width: =Parent.Width - 200
+              Height: =40
+
+      # ---- Detail Form ----
+      - Name: grpDetailForm
+        Type: GroupContainer
+        Properties:
+          X: =20
+          Y: =84
+          Width: =Parent.Width - 40
+          Height: =Parent.Height - 104
+          LayoutMode: =LayoutMode.Auto
+          LayoutDirection: =LayoutDirection.Vertical
+          PaddingLeft: =24
+          PaddingRight: =24
+          PaddingTop: =24
+          PaddingBottom: =24
+          Fill: =RGBA(255,255,255,1)
+          BorderRadius: =6
+          LayoutGap: =16
+        Children:
+          - Name: lblNameLabel
+            Type: Classic/Label
+            Properties:
+              Text: ="App Name"
+              Size: =12
+              Color: =RGBA(64,64,64,1)
+              FontWeight: =FontWeight.Semibold
+              Width: =Parent.Width - 48
+              Height: =20
+          - Name: txtAppName
+            Type: Classic/TextInput
+            Properties:
+              Default: =If(IsBlank(varSelectedApp), "", varSelectedApp.cr_app_name)
+              PlaceholderText: ="Enter app name..."
+              Width: =Parent.Width - 48
+              Height: =40
+              BorderRadius: =4
+          - Name: lblDescLabel
+            Type: Classic/Label
+            Properties:
+              Text: ="Description"
+              Size: =12
+              Color: =RGBA(64,64,64,1)
+              FontWeight: =FontWeight.Semibold
+              Width: =Parent.Width - 48
+              Height: =20
+          - Name: txtDescription
+            Type: Classic/TextInput
+            Properties:
+              Default: =If(IsBlank(varSelectedApp), "", varSelectedApp.cr_description)
+              PlaceholderText: ="Enter description..."
+              Mode: =TextMode.MultiLine
+              Width: =Parent.Width - 48
+              Height: =80
+              BorderRadius: =4
+          - Name: lblYamlLabel
+            Type: Classic/Label
+            Properties:
+              Text: ="Canvas App YAML"
+              Size: =12
+              Color: =RGBA(64,64,64,1)
+              FontWeight: =FontWeight.Semibold
+              Width: =Parent.Width - 48
+              Height: =20
+          - Name: txtYaml
+            Type: Classic/TextInput
+            Properties:
+              Default: =If(IsBlank(varSelectedApp), "", varSelectedApp.cr_app_yaml)
+              PlaceholderText: ="Paste or generate YAML here..."
+              Mode: =TextMode.MultiLine
+              Width: =Parent.Width - 48
+              Height: =200
+              BorderRadius: =4
+              Font: =Font.'Courier New'
+          - Name: grpActions
+            Type: GroupContainer
+            Properties:
+              Width: =Parent.Width - 48
+              Height: =48
+              LayoutMode: =LayoutMode.Auto
+              LayoutDirection: =LayoutDirection.Horizontal
+              AlignItems: =AlignItems.Center
+              LayoutGap: =12
+            Children:
+              - Name: btnSave
+                Type: Classic/Button
+                Properties:
+                  Text: ="Save"
+                  Width: =100
+                  Height: =40
+                  Color: =RGBA(255,255,255,1)
+                  Fill: =RGBA(0,120,212,1)
+                  BorderRadius: =4
+                  OnSelect: |
+                    =If(
+                      IsBlank(varSelectedApp),
+                      Patch(AppDefinitions, Defaults(AppDefinitions), {
+                        cr_app_name: txtAppName.Text,
+                        cr_description: txtDescription.Text,
+                        cr_app_yaml: txtYaml.Text
+                      }),
+                      Patch(AppDefinitions, varSelectedApp, {
+                        cr_app_name: txtAppName.Text,
+                        cr_description: txtDescription.Text,
+                        cr_app_yaml: txtYaml.Text
+                      })
+                    );
+                    Navigate(scrList, ScreenTransition.Fade)
+              - Name: btnCancel
+                Type: Classic/Button
+                Properties:
+                  Text: ="Cancel"
+                  Width: =100
+                  Height: =40
+                  Color: =RGBA(0,120,212,1)
+                  Fill: =RGBA(255,255,255,1)
+                  BorderColor: =RGBA(0,120,212,1)
+                  BorderRadius: =4
+                  OnSelect: =Navigate(scrList, ScreenTransition.Fade)
+              - Name: btnDelete
+                Type: Classic/Button
+                Properties:
+                  Text: ="Delete"
+                  Width: =100
+                  Height: =40
+                  Color: =RGBA(255,255,255,1)
+                  Fill: =RGBA(196,43,28,1)
+                  BorderRadius: =4
+                  Visible: =!IsBlank(varSelectedApp)
+                  OnSelect: |
+                    =Remove(AppDefinitions, varSelectedApp);
+                    Navigate(scrList, ScreenTransition.Fade)

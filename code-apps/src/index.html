@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas App Definitions</title>
+  <style>
+    /* Design tokens — align with Build B (Canvas App) colour scheme */
+    :root {
+      --color-primary: #0078d4;
+      --color-primary-light: #e8f3ff;
+      --color-bg: #f5f5f5;
+      --color-surface: #ffffff;
+      --color-border: #e1e1e1;
+      --color-text: #202020;
+      --color-text-secondary: #606060;
+      --color-danger: #c42b1c;
+      --radius: 4px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.08);
+      --header-height: 64px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      height: var(--header-height);
+      background: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .app-header h1 {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: var(--color-danger);
+      color: #fff;
+    }
+
+    /* Search bar */
+    .search-bar {
+      background: var(--color-surface);
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .search-bar input {
+      width: 100%;
+      max-width: 480px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-bar input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(0,120,212,0.15);
+    }
+
+    /* App list */
+    .app-list {
+      list-style: none;
+    }
+
+    .app-item {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: background 0.1s;
+    }
+    .app-item:hover { background: var(--color-primary-light); }
+
+    .app-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-item-desc {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Detail panel (slides in as overlay) */
+    .detail-panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: var(--color-bg);
+      overflow-y: auto;
+    }
+    .detail-panel.open { display: block; }
+
+    .detail-header {
+      height: var(--header-height);
+      background: var(--color-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+    }
+
+    .detail-title {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .detail-form {
+      margin: 20px;
+      background: var(--color-surface);
+      border-radius: 6px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #404040;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(0,120,212,0.15);
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-field textarea.yaml-input {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      min-height: 200px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--color-text-secondary);
+    }
+
+    /* Loading / error states */
+    .status-bar {
+      padding: 12px 20px;
+      font-size: 13px;
+      display: none;
+    }
+    .status-bar.error {
+      background: #fde7e9;
+      color: #a4262c;
+      display: block;
+    }
+    .status-bar.loading {
+      background: #deecf9;
+      color: #004578;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LIST VIEW ===== -->
+  <header class="app-header">
+    <h1>Canvas App Definitions</h1>
+    <button class="btn btn-secondary" id="btnNew">+ New</button>
+  </header>
+
+  <div class="search-bar">
+    <input type="search" id="txtSearch" placeholder="Search app definitions…" />
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+
+  <ul class="app-list" id="appList">
+    <li class="empty-state" id="emptyState">Loading…</li>
+  </ul>
+
+  <!-- ===== DETAIL PANEL ===== -->
+  <div class="detail-panel" id="detailPanel">
+    <header class="detail-header">
+      <button class="btn btn-ghost" id="btnBack">← Back</button>
+      <span class="detail-title" id="detailTitle">New App Definition</span>
+    </header>
+
+    <form class="detail-form" id="detailForm" novalidate>
+      <div class="form-field">
+        <label for="fldName">App Name *</label>
+        <input type="text" id="fldName" placeholder="Enter app name…" required />
+      </div>
+      <div class="form-field">
+        <label for="fldDesc">Description</label>
+        <textarea id="fldDesc" placeholder="Enter description…"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="fldYaml">Canvas App YAML</label>
+        <textarea id="fldYaml" class="yaml-input" placeholder="Paste or generate YAML here…"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="btnSave">Save</button>
+        <button type="button" class="btn btn-secondary" id="btnCancelDetail">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnDelete" style="margin-left:auto">Delete</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

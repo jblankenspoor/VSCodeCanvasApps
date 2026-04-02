@@ -1,0 +1,90 @@
+# Canvas UI Generator — Copilot Studio Skill Manifest
+# 
+# Instructions:
+# 1. Replace REPLACE_WITH_YOUR_FLOW_URL with your Power Automate flow's HTTP POST URL
+# 2. Import this file into Copilot Studio: Topics → + Add → Topic from external skill
+# 3. See copilot-studio/README.md for the full setup guide
+#
+# Reference: https://microsoft.github.io/mcscatblog/posts/skills-for-copilot-studio/
+
+name: canvas-ui-generator
+displayName: Canvas App UI Generator
+version: "1.0.0"
+description: >
+  Generates paste-ready Power Apps Canvas App YAML from a natural language description.
+  The skill accepts a description of the desired UI and returns valid Canvas App YAML
+  that can be pasted directly into Power Apps Studio.
+
+iconUrl: https://raw.githubusercontent.com/microsoft/PowerApps-Tooling/main/src/PAModel/Schemas/pa_theme/pa-icon.png
+
+endpointBaseUrl: REPLACE_WITH_YOUR_FLOW_URL
+
+actions:
+  - name: GenerateCanvasAppYaml
+    displayName: Generate Canvas App YAML
+    description: >
+      Takes a natural language description of a Power Apps screen and returns
+      Power Apps Canvas App YAML ready to paste into Power Apps Studio.
+    method: POST
+    path: /
+    requestBody:
+      contentType: application/json
+      schema:
+        type: object
+        required:
+          - description
+        properties:
+          description:
+            type: string
+            description: >
+              A natural language description of the Canvas App screen to generate.
+              Include details about: layout (sidebar, cards, table, form), 
+              controls needed (buttons, inputs, galleries), colour scheme, 
+              and the purpose of the screen.
+          controlStyle:
+            type: string
+            enum: ["Classic", "Modern"]
+            default: "Modern"
+            description: >
+              Whether to use Classic controls (fully customisable) or 
+              Modern/Fluent 2 controls (polished defaults). Default is Modern.
+          pasteTarget:
+            type: string
+            enum: ["existing-screen", "new-screen", "component"]
+            default: "new-screen"
+            description: >
+              Where the YAML will be pasted:
+              - existing-screen: generates controls without a Screen wrapper
+              - new-screen: generates a full Screens block
+              - component: generates just the specified section
+    response:
+      contentType: application/json
+      schema:
+        type: object
+        properties:
+          yaml:
+            type: string
+            description: The generated Power Apps Canvas App YAML
+          screenName:
+            type: string
+            description: The name of the generated screen or root container
+          controlCount:
+            type: integer
+            description: The number of controls generated
+          dataverseRecordId:
+            type: string
+            description: >
+              The GUID of the record created in Dataverse (cr_appdefinition table)
+              where the YAML is stored for future reference
+          pasteInstructions:
+            type: string
+            description: Step-by-step instructions for pasting the YAML into Power Apps Studio
+
+authentication:
+  type: None
+  # For production, change to:
+  # type: OAuthGeneric
+  # authorizationUrl: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+  # tokenUrl: https://login.microsoftonline.com/common/oauth2/v2.0/token
+  # scopes:
+  #   - https://service.flow.microsoft.com/.default
